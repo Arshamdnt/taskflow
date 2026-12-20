@@ -29,4 +29,12 @@ describe("tasksReducer", () => {
     const mixed = [...base, { ...base[0], id: "2", status: "done" }];
     expect(tasksReducer(mixed, { type: "clearDone" })).toHaveLength(1);
   });
+
+  it("restores a removed task once", () => {
+    const task = base[0];
+    const without = tasksReducer(base, { type: "remove", id: "1" });
+    const back = tasksReducer(without, { type: "restore", task });
+    expect(back).toEqual(base);
+    expect(tasksReducer(back, { type: "restore", task })).toBe(back);
+  });
 });

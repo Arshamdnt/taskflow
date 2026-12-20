@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { COLUMNS } from "../state/tasksReducer";
 
-export default function TaskCard({ task, dispatch }) {
+function TaskCard({ task, dispatch, onRemove }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(task.title);
   const idx = COLUMNS.findIndex((c) => c.id === task.status);
@@ -10,12 +10,17 @@ export default function TaskCard({ task, dispatch }) {
     dispatch({ type: "edit", id: task.id, title: draft });
     setEditing(false);
   };
+  const move = (step) => dispatch({ type: "move", id: task.id, status: COLUMNS[idx + step].id });
 
   return (
     <li
       className={`card priority-${task.priority}`}
-      draggable
-      onDragStart={(e) => e.dataTransfer.setData("text/plain", task.id)}
+      draggable={!editing}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", task.id);
+        e.currentTarget.classList.add("dragging");
+      }}
+      onDragEnd={(e) => e.currentTarget.classList.remove("dragging")}
     >
       {editing ? (
         <input
@@ -33,15 +38,14 @@ export default function TaskCard({ task, dispatch }) {
         <p className="card-title" onDoubleClick={() => setEditing(true)}>{task.title}</p>
       )}
       <div className="card-actions">
-        <span className="badge">{task.priority}</span>
-        <button disabled={idx === 0} aria-label={`Move "${task.title}" back`}
-          onClick={() => dispatch({ type: "move", id: task.id, status: COLUMNS[idx - 1].id })}>&larr;</button>
-        <button disabled={idx === COLUMNS.length - 1} aria-label={`Move "${task.title}" forward`}
-          onClick={() => dispatch({ type: "move", id: task.id, status: COLUMNS[idx + 1].id })}>&rarr;</button>
+        <span className={`badge ${task.priority}`}>{task.priority}</span>
+        <button disabled={idx === 0} aria-label={`Move "${task.title}" back`} onClick={() => move(-1)}>&larr;</button>
+        <button disabled={idx === COLUMNS.length - 1} aria-label={`Move "${task.title}" forward`} onClick={() => move(1)}>&rarr;</button>
         <button onClick={() => setEditing(true)} aria-label={`Edit "${task.title}"`}>Edit</button>
-        <button className="danger" aria-label={`Delete "${task.title}"`}
-          onClick={() => dispatch({ type: "remove", id: task.id })}>Delete</button>
+        <button className="danger" aria-label={`Delete "${task.title}"`} onClick={() => onRemove(task)}>Delete</button>
       </div>
     </li>
   );
 }
+
+export default memo(TaskCard);

@@ -30,6 +30,8 @@ export function tasksReducer(state, action) {
       return state.map((t) => (t.id === action.id ? { ...t, status: action.status } : t));
     case "remove":
       return state.filter((t) => t.id !== action.id);
+    case "restore":
+      return state.some((t) => t.id === action.task.id) ? state : [action.task, ...state];
     case "clearDone":
       return state.filter((t) => t.status !== "done");
     default:
