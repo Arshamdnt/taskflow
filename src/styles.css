@@ -33,7 +33,7 @@ input, select { background: var(--surface); border: 1px solid var(--line); borde
 .task-form, .toolbar { display: flex; gap: .5rem; margin-top: 1.25rem; flex-wrap: wrap; }
 .task-form input { flex: 1 1 14rem; }
 .toolbar input { flex: 1 1 14rem; max-width: 22rem; }
-.toolbar button { margin-left: auto; }
+.toolbar .push { margin-left: auto; }
 .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin-top: 1.5rem; align-items: start; }
 .column { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 12px; padding: .9rem; min-height: 13rem; box-shadow: var(--shadow); transition: background .15s, border-color .15s; }
 .col-todo { --c: var(--todo); } .col-doing { --c: var(--doing); } .col-done { --c: var(--done); }
@@ -57,3 +57,16 @@ input, select { background: var(--surface); border: 1px solid var(--line); borde
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 800px) { .board { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.task-form input[type="date"] { color-scheme: light dark; }
+.labels-input { flex: 1 1 11rem; }
+.boardbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+.boardbar ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.boardbar form { display: flex; gap: .4rem; margin-left: auto; }
+.tab { border-radius: 99px; }
+.tab.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tab.active:hover { color: var(--bg); }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0 0 .55rem; }
+.chip { font-size: .75rem; padding: .05rem .5rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.chip.due-late { color: var(--danger); border-color: var(--danger); font-weight: 600; }
+.chip.due-soon { color: var(--doing); border-color: var(--doing); font-weight: 600; }
+.chip.label { color: var(--accent); }

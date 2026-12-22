@@ -37,4 +37,16 @@ describe("tasksReducer", () => {
     expect(back).toEqual(base);
     expect(tasksReducer(back, { type: "restore", task })).toBe(back);
   });
+
+  it("reorders within a column and appends on toEnd", () => {
+    const list = ["a", "b", "c"].map((id) => ({ id, title: id, status: "todo", boardId: "main" }));
+    const ids = (s) => s.map((t) => t.id).join("");
+    expect(ids(tasksReducer(list, { type: "move", id: "c", status: "todo", beforeId: "a" }))).toBe("cab");
+    expect(ids(tasksReducer(list, { type: "move", id: "a", status: "doing", toEnd: true }))).toBe("bca");
+  });
+
+  it("removes only the tasks of a deleted board", () => {
+    const list = [{ id: "1", boardId: "x" }, { id: "2", boardId: "y" }];
+    expect(tasksReducer(list, { type: "removeBoard", boardId: "x" })).toEqual([{ id: "2", boardId: "y" }]);
+  });
 });

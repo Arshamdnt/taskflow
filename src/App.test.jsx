@@ -26,4 +26,14 @@ describe("App", () => {
     expect(screen.getByText("Read the README")).toBeInTheDocument();
     expect(screen.queryByText("Drag me to In progress")).not.toBeInTheDocument();
   });
+
+  it("keeps tasks separate per board", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText("New board name"), "Work");
+    await user.click(screen.getByRole("button", { name: "Add board" }));
+    expect(screen.queryByText("Read the README")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "My board" }));
+    expect(screen.getByText("Read the README")).toBeInTheDocument();
+  });
 });

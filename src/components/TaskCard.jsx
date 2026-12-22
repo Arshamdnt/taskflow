@@ -1,9 +1,11 @@
 import { memo, useState } from "react";
 import { COLUMNS } from "../state/tasksReducer";
+import { dueInfo } from "../lib/tasks";
 
 function TaskCard({ task, dispatch, onRemove }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(task.title);
+  const due = dueInfo(task.due, task.status);
   const idx = COLUMNS.findIndex((c) => c.id === task.status);
 
   const save = () => {
@@ -21,6 +23,13 @@ function TaskCard({ task, dispatch, onRemove }) {
         e.currentTarget.classList.add("dragging");
       }}
       onDragEnd={(e) => e.currentTarget.classList.remove("dragging")}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = e.dataTransfer.getData("text/plain");
+        if (id) dispatch({ type: "move", id, status: task.status, beforeId: task.id });
+      }}
     >
       {editing ? (
         <input
@@ -36,6 +45,12 @@ function TaskCard({ task, dispatch, onRemove }) {
         />
       ) : (
         <p className="card-title" onDoubleClick={() => setEditing(true)}>{task.title}</p>
+      )}
+      {(due || task.labels?.length > 0) && (
+        <div className="chips">
+          {due && <span className={`chip due-${due.tone}`}>{due.text}</span>}
+          {task.labels?.map((l) => <span key={l} className="chip label">#{l}</span>)}
+        </div>
       )}
       <div className="card-actions">
         <span className={`badge ${task.priority}`}>{task.priority}</span>

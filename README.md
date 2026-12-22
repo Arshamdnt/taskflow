@@ -1,52 +1,61 @@
 # TaskFlow
 
 A fast, accessible Kanban board built with **React 18**, **Vite** and **Vitest**.
-Tasks persist in `localStorage`; no backend required.
+Everything is stored in your browser (`localStorage`); no backend required.
 
 ![CI](https://github.com/arshamdnt/taskflow/actions/workflows/ci.yml/badge.svg)
 
 **Live demo:** https://arshamdnt.github.io/taskflow/ *(see Deploy below)*
 
+![TaskFlow screenshot](docs/screenshot.png)
+
 ## Features
-- Add, edit (double-click or Edit), delete and prioritize tasks
-- Three columns with drag and drop, plus keyboard-friendly move buttons
-- Live search and a "Clear done" action
-- Light and dark themes, remembered between visits
-- Data persisted in `localStorage` with graceful fallback
+- Multiple boards, each with its own tasks; switch, add and delete boards
+- Add, edit (double-click), delete and prioritize tasks, with **due dates** (overdue and due-soon highlighting) and **labels**
+- Drag and drop between columns and **reorder inside a column**, plus keyboard-friendly move buttons
+- Live search (title and labels), priority filter and "Clear done"
+- **Export / import JSON backups** with validation and sanitizing of imported data
+- Undo after deleting, progress bar, light and dark themes
 - Responsive layout, visible focus states, labeled form controls
 
 ## Tech and design decisions
 | Choice | Why |
 |---|---|
-| `useReducer` + pure reducer | All state transitions are in one testable function (`src/state/tasksReducer.js`) |
-| Custom `useLocalStorage` hook | Reusable, handles corrupted or unavailable storage |
-| Vitest + Testing Library | Unit tests for logic, behavior tests for the UI |
+| `useReducer` + pure reducer | All task transitions live in one testable function (`src/state/tasksReducer.js`) |
+| `React.memo`, `useCallback`, `useMemo`, `useDeferredValue` | Cards and columns re-render only when their own data changes |
+| `src/lib/backup.js` | Imported files are validated field by field before they touch app state |
+| Custom `useLocalStorage` hook | Handles corrupted or unavailable storage |
+| Vitest + Testing Library | Unit tests for logic and helpers, behavior tests for the UI |
 | GitHub Actions | Lint, test and build on every push and PR |
 
 ## Getting started
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # run tests once
+npm test
 npm run lint
-npm run build      # output in dist/
+npm run build
 ```
 
 ## Project structure
 ```
 src/
-  components/   TaskForm, TaskCard, Column
+  components/   TaskForm, TaskCard, Column, BoardBar
   hooks/        useLocalStorage
+  lib/          tasks (due dates, labels), backup (export/import)
   state/        tasksReducer (+ tests)
-  App.jsx       composition, theme, search
+  App.jsx       composition, boards, theme, search
 ```
 
+## Backup format
+`Export JSON` downloads `{ app: "taskflow", version: 1, boards, tasks }`. Import replaces all data after confirmation; invalid tasks are dropped.
+
 ## Deploy to GitHub Pages
-1. In `vite.config.js` set `base: "/taskflow/"` (your repo name).
-2. `npm run build`, then publish `dist/` (for example with the `gh-pages` package or a Pages workflow).
+1. In `vite.config.js` set `base: "/taskflow/"`.
+2. `npm run build`, then publish `dist/` (for example with the `gh-pages` package).
 
 ## Ideas for next steps
-Due dates, labels, undo/redo, TypeScript migration, a REST or Firebase backend, Playwright end-to-end tests.
+TypeScript, Playwright end-to-end tests, touch-friendly drag with `@dnd-kit`, PWA support.
 
 ## License
 MIT

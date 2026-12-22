@@ -8,7 +8,7 @@ function Column({ column, tasks, dispatch, onRemove }) {
     e.preventDefault();
     setOver(false);
     const id = e.dataTransfer.getData("text/plain");
-    if (id) dispatch({ type: "move", id, status: column.id });
+    if (id) dispatch({ type: "move", id, status: column.id, toEnd: true });
   };
 
   return (
