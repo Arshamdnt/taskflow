@@ -42,7 +42,7 @@ input, select { background: var(--surface); border: 1px solid var(--line); borde
 .count { background: var(--card); color: var(--muted); border-radius: 99px; padding: 0 .6rem; font-size: .85rem; font-weight: 600; }
 .column ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
 .empty { color: var(--muted); font-size: .9rem; margin: 0; padding: 1.5rem .5rem; text-align: center; border: 1px dashed var(--line); border-radius: 8px; }
-.card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--medium); border-radius: 10px; padding: .7rem .8rem; cursor: grab; }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--medium); border-radius: 10px; padding: .7rem .8rem; }
 .card.priority-low { border-left-color: var(--low); } .card.priority-high { border-left-color: var(--high); }
 .card.dragging { opacity: .45; }
 .card-title { margin: 0 0 .6rem; overflow-wrap: anywhere; font-weight: 500; }
@@ -70,3 +70,13 @@ input, select { background: var(--surface); border: 1px solid var(--line); borde
 .chip.due-late { color: var(--danger); border-color: var(--danger); font-weight: 600; }
 .chip.due-soon { color: var(--doing); border-color: var(--doing); font-weight: 600; }
 .chip.label { color: var(--accent); }
+.card { position: relative; }
+.card-head { display: flex; align-items: flex-start; gap: .4rem; }
+.card-head .card-title { flex: 1; }
+.handle { padding: 0 .35rem; line-height: 1.5; cursor: grab; touch-action: none; border-color: transparent; background: transparent; color: var(--muted); font-size: 1.1rem; }
+.handle:active { cursor: grabbing; }
+.card.dragging { opacity: .6; box-shadow: var(--shadow); z-index: 5; }
+.edit-form { display: grid; gap: .5rem; }
+.edit-form input, .edit-form select { width: 100%; margin: 0; }
+.edit-row { display: flex; gap: .5rem; }
+.edit-row > * { flex: 1; }

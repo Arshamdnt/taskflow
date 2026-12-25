@@ -49,4 +49,24 @@ describe("tasksReducer", () => {
     const list = [{ id: "1", boardId: "x" }, { id: "2", boardId: "y" }];
     expect(tasksReducer(list, { type: "removeBoard", boardId: "x" })).toEqual([{ id: "2", boardId: "y" }]);
   });
+
+  it("dropOn places a task after the target when moving down, before it when moving up", () => {
+    const list = ["a", "b", "c"].map((id) => ({ id, title: id, status: "todo", boardId: "main" }));
+    const ids = (s) => s.map((t) => t.id).join("");
+    expect(ids(tasksReducer(list, { type: "dropOn", id: "a", overId: "c" }))).toBe("bca");
+    expect(ids(tasksReducer(list, { type: "dropOn", id: "c", overId: "a" }))).toBe("cab");
+  });
+
+  it("dropOn adopts the column of the target", () => {
+    const list = [
+      { id: "a", status: "todo" },
+      { id: "b", status: "done" },
+    ];
+    expect(tasksReducer(list, { type: "dropOn", id: "a", overId: "b" })[0]).toMatchObject({ id: "a", status: "done" });
+  });
+
+  it("edit updates due date and labels", () => {
+    const next = tasksReducer(base, { type: "edit", id: "1", title: "T", due: "2026-12-30", labels: ["x"] });
+    expect(next[0]).toMatchObject({ due: "2026-12-30", labels: ["x"] });
+  });
 });

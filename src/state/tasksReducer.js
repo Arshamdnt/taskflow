@@ -27,7 +27,13 @@ export function tasksReducer(state, action) {
     case "edit":
       return state.map((t) =>
         t.id === action.id && action.title.trim()
-          ? { ...t, title: action.title.trim(), priority: action.priority ?? t.priority }
+          ? {
+            ...t,
+            title: action.title.trim(),
+            priority: action.priority ?? t.priority,
+            due: action.due ?? t.due,
+            labels: action.labels ?? t.labels,
+          }
           : t
       );
     case "move": {
@@ -38,6 +44,17 @@ export function tasksReducer(state, action) {
       if (action.toEnd) return [...rest, moved];
       const i = action.beforeId ? rest.findIndex((t) => t.id === action.beforeId) : -1;
       if (i === -1) return state.map((t) => (t.id === action.id ? moved : t));
+      return [...rest.slice(0, i), moved, ...rest.slice(i)];
+    }
+    case "dropOn": {
+      const from = state.findIndex((t) => t.id === action.id);
+      const over = state.findIndex((t) => t.id === action.overId);
+      if (from === -1 || over === -1 || from === over) return state;
+      const moved = { ...state[from], status: state[over].status };
+      const rest = state.filter((t) => t.id !== action.id);
+      const at = rest.findIndex((t) => t.id === action.overId);
+      const sameColumn = state[from].status === state[over].status;
+      const i = sameColumn && from < over ? at + 1 : at;
       return [...rest.slice(0, i), moved, ...rest.slice(i)];
     }
     case "remove":

@@ -1,32 +1,27 @@
-import { memo, useState } from "react";
+import { memo } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import TaskCard from "./TaskCard";
 
 function Column({ column, tasks, dispatch, onRemove }) {
-  const [over, setOver] = useState(false);
-
-  const onDrop = (e) => {
-    e.preventDefault();
-    setOver(false);
-    const id = e.dataTransfer.getData("text/plain");
-    if (id) dispatch({ type: "move", id, status: column.id, toEnd: true });
-  };
+  const { setNodeRef, isOver } = useDroppable({ id: column.id });
 
   return (
     <section
-      className={`column col-${column.id}${over ? " over" : ""}`}
+      ref={setNodeRef}
+      className={`column col-${column.id}${isOver ? " over" : ""}`}
       aria-labelledby={`col-${column.id}`}
-      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-      onDragLeave={() => setOver(false)}
-      onDrop={onDrop}
     >
       <h2 id={`col-${column.id}`}>
         {column.title} <span className="count">{tasks.length}</span>
       </h2>
-      {tasks.length === 0 ? (
-        <p className="empty">Nothing here. Drag a task in or add one above.</p>
-      ) : (
-        <ul>{tasks.map((t) => <TaskCard key={t.id} task={t} dispatch={dispatch} onRemove={onRemove} />)}</ul>
-      )}
+      <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+        {tasks.length === 0 ? (
+          <p className="empty">Nothing here. Drag a task in or add one above.</p>
+        ) : (
+          <ul>{tasks.map((t) => <TaskCard key={t.id} task={t} dispatch={dispatch} onRemove={onRemove} />)}</ul>
+        )}
+      </SortableContext>
     </section>
   );
 }

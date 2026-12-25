@@ -11,8 +11,8 @@ Everything is stored in your browser (`localStorage`); no backend required.
 
 ## Features
 - Multiple boards, each with its own tasks; switch, add and delete boards
-- Add, edit (double-click), delete and prioritize tasks, with **due dates** (overdue and due-soon highlighting) and **labels**
-- Drag and drop between columns and **reorder inside a column**, plus keyboard-friendly move buttons
+- Add, fully edit (title, priority, due date, labels), delete and prioritize tasks, with **due dates** (overdue and due-soon highlighting) and **labels**
+- Drag and drop (mouse, **touch** and **keyboard**) between columns and reorder inside a column, powered by `@dnd-kit`, with screen reader announcements
 - Live search (title and labels), priority filter and "Clear done"
 - **Export / import JSON backups** with validation and sanitizing of imported data
 - Undo after deleting, progress bar, light and dark themes
@@ -55,7 +55,7 @@ src/
 2. `npm run build`, then publish `dist/` (for example with the `gh-pages` package).
 
 ## Ideas for next steps
-TypeScript, Playwright end-to-end tests, touch-friendly drag with `@dnd-kit`, PWA support.
+TypeScript, Playwright end-to-end tests, PWA support.
 
 ## License
 MIT

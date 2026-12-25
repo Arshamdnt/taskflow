@@ -36,4 +36,19 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "My board" }));
     expect(screen.getByText("Read the README")).toBeInTheDocument();
   });
+
+  it("edits title, due date and labels of an existing task", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: 'Edit "Read the README"' }));
+    const title = screen.getByLabelText("Edit task title");
+    await user.clear(title);
+    await user.type(title, "Read the docs");
+    await user.type(screen.getByLabelText("Edit due date"), "2030-01-15");
+    await user.clear(screen.getByLabelText("Edit labels"));
+    await user.type(screen.getByLabelText("Edit labels"), "docs, urgent");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText("Read the docs")).toBeInTheDocument();
+    expect(screen.getByText("#urgent")).toBeInTheDocument();
+  });
 });

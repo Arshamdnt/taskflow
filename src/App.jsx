@@ -2,6 +2,8 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useReducer, useRef, 
 import { COLUMNS, DEFAULT_BOARD, PRIORITIES, tasksReducer } from "./state/tasksReducer";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { download, parseBackup, serialize } from "./lib/backup";
+import { DndContext, KeyboardSensor, PointerSensor, closestCorners, useSensor, useSensors } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import TaskForm from "./components/TaskForm";
 import BoardBar from "./components/BoardBar";
 import Column from "./components/Column";
@@ -35,6 +37,11 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const deferredQuery = useDeferredValue(query);
   const fileRef = useRef(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   const board = boards.find((b) => b.id === activeId) ?? boards[0];
 
@@ -88,6 +95,23 @@ export default function App() {
     }
   };
 
+  const onDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+    if (COLUMNS.some((c) => c.id === over.id)) {
+      dispatch({ type: "move", id: active.id, status: over.id, toEnd: true });
+    } else {
+      dispatch({ type: "dropOn", id: active.id, overId: over.id });
+    }
+  };
+
+  const name = (id) => tasks.find((t) => t.id === id)?.title ?? COLUMNS.find((c) => c.id === id)?.title ?? "";
+  const announcements = {
+    onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
+    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${name(over.id)}.` : undefined),
+    onDragEnd: ({ active, over }) => (over ? `Dropped ${name(active.id)} on ${name(over.id)}.` : `${name(active.id)} was dropped.`),
+    onDragCancel: ({ active }) => `Cancelled moving ${name(active.id)}.`,
+  };
+
   const mine = useMemo(() => tasks.filter((t) => (t.boardId ?? DEFAULT_BOARD) === board.id), [tasks, board.id]);
 
   const grouped = useMemo(() => {
@@ -137,11 +161,13 @@ export default function App() {
         <button onClick={() => dispatch({ type: "clearDone", boardId: board.id })} disabled={doneCount === 0}>Clear done</button>
       </div>
 
+      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd} accessibility={{ announcements }}>
       <div className="board">
         {COLUMNS.map((c) => (
           <Column key={c.id} column={c} tasks={grouped[c.id]} dispatch={dispatch} onRemove={onRemove} />
         ))}
       </div>
+      </DndContext>
 
       {toast && (
         <div className="toast" role="status">
