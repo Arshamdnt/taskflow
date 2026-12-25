@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 
 // For GitHub Pages set base to "/<repo-name>/"
 export default defineConfig({
-  base: "./",
+  base: "/taskflow/",
   plugins: [react()],
   test: {
     environment: "jsdom",
